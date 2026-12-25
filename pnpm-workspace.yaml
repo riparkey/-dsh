@@ -1,0 +1,46 @@
+packages:
+  - .
+
+nodeLinker: hoisted
+autoInstallPeers: false
+minimumReleaseAgeExclude:
+  - billion-context@0.1.209 || 0.1.212 || 0.1.215 || 0.1.219
+  - dsh-roost@0.10.20
+  - dsh-napcat-keeper@2.9.2
+  - dsh-vision-router@3.1.2 || 3.6.2 || 3.7.0
+  - memory-eternal@0.31.2
+  - dsh-windows-mcp@0.2.11 || 0.2.15
+  - '@liustack/modsearch@5.10.14'
+  - dsh-mobile-plugin@0.5.97 || 0.5.99 || 0.5.100 || 0.5.101 || 0.5.102 || 0.5.103 || 0.5.104 || 0.5.106 || 0.5.107 || 0.5.108 || 0.5.109 || 0.5.110 || 0.5.111 || 0.5.112 || 0.5.113 || 0.5.114 || 0.5.115 || 0.5.116 || 0.5.117 || 0.5.118 || 0.5.119 || 0.5.120 || 0.5.121 || 0.5.122 || 0.5.123 || 0.5.124 || 0.5.125 || 0.5.126 || 0.5.127 || 0.5.128 || 0.5.129 || 0.5.130 || 0.5.131 || 0.5.133 || 0.5.134 || 0.5.135 || 0.5.136 || 0.5.137 || 0.5.139 || 0.5.140 || 0.5.141 || 0.5.142 || 0.5.143 || 0.5.144 || 0.5.145 || 0.5.146 || 0.5.147 || 0.5.148 || 0.5.149 || 0.5.150 || 0.5.151 || 0.5.152 || 0.5.153 || 0.5.154 || 0.5.155 || 0.5.156 || 0.5.158 || 0.5.159 || 0.5.164 || 0.5.165 || 0.5.166 || 0.5.167 || 0.5.168 || 0.5.169 || 0.5.172 || 0.5.174 || 0.5.175 || 0.5.176 || 0.5.177 || 0.5.178 || 0.5.179 || 0.5.183 || 0.5.184 || 0.5.185 || 0.5.186 || 0.5.187 || 0.5.188 || 0.5.189 || 0.5.190 || 0.5.191 || 0.5.192 || 0.5.193 || 0.5.194 || 0.5.196 || 0.5.197 || 0.5.198 || 0.5.199 || 0.5.200 || 0.5.202 || 0.5.209 || 0.5.215 || 0.5.216 || 0.5.221 || 0.5.222
+  - dsh-mobile-tailcat-darwin-arm64@1.1.7 || 1.1.9 || 1.1.10 || 1.1.11 || 1.1.12 || 1.1.14
+  - dsh-mobile-tailcat-darwin-x64@1.1.7 || 1.1.9 || 1.1.10 || 1.1.11 || 1.1.12 || 1.1.14
+  - dsh-mobile-tailcat-linux-arm64@1.1.7 || 1.1.9 || 1.1.10 || 1.1.11 || 1.1.12 || 1.1.14
+  - dsh-mobile-tailcat-linux-x64@1.1.7 || 1.1.9 || 1.1.10 || 1.1.11 || 1.1.12 || 1.1.14
+  - dsh-mobile-tailcat-win32-arm64@1.1.7 || 1.1.9 || 1.1.10 || 1.1.11 || 1.1.12 || 1.1.14
+  - dsh-mobile-tailcat-win32-x64@1.1.7 || 1.1.9 || 1.1.10 || 1.1.11 || 1.1.12 || 1.1.14
+
+  - dsh-mobile-shell-darwin-arm64@0.1.3
+  - dsh-mobile-shell-darwin-x64@0.1.3
+  - dsh-mobile-shell-linux-arm64@0.1.3
+  - dsh-mobile-shell-linux-x64@0.1.3
+  - dsh-mobile-shell-win32-x64@0.1.3
+  - dsh-plugin-subscriptions@0.9.15
+  - '@modusensus/dsh-mneme@0.18.0'
+  - '@wxg-prc-cpg/browser-skill-dsh-plugin@0.6.0 || 0.7.0'
+  - dsh-suzu-memory@0.9.0
+  - '@xiaoso/dsh-workflow-lite@0.13.0 || 0.15.0'
+  - dsh-map-tools@0.7.4
+  - dsh-minimax-api@0.3.1
+  - dsh-unlag@1.17.16
+  - '@surfishs/dsh-prompt-enhance@0.2.3'
+  - dsh-persona-dafeiyu@0.9.0
+  - dsh-univer-office@0.8.0
+  - dsh-context@0.97.0 || 0.99.1
+  - dsh-free-search@1.3.4 || 1.4.4
+  - '@noob-stupid/dsh-plugin-console@0.5.136'
+  - dsh-better-sidebar@0.36.0
+  - dsh-computer-use-win@0.7.2
+  - dsh-docx-redline@0.2.14
+  - dsh-notify-me@1.28.16
+  - dsh-ops@0.5.11
+  - dsh-voice-mode@0.7.57

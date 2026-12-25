@@ -1,12 +1,3 @@
-# Your patch layer for this dsh profile, applied after every bundle layer:
-# a top-level YAML array of loader patch entries (id-targeted config
-# overrides, disables, and insert lists; `!!js` expressions allowed).
-- id: agent-default-model
-  name: "@deepseek-ai/dsh-agent-default-model"
-  config:
-    provider: deepseek-account
-    model: deepseek-flash
-    reasoningEffort: medium
 - id: ui-settings-account
   name: "@deepseek-ai/dsh-client-ui-settings-account"
   config:
@@ -127,24 +118,520 @@
   disabled: false
 - id: dsh-unlag
   disabled: false
-- id: suzu-memory
-  name: dsh-suzu-memory
-  config:
-    enabled: true
-    automaticMaintenance: true
-    offPeakOnly: true
-    offPeakSchedule:
-      timeZone: Asia/Shanghai
-      weekends: true
-      windows:
-        - start: 00:00
-          end: 09:00
-        - start: 12:00
-          end: 14:00
-        - start: 18:00
-          end: 24:00
-    batchedCompaction: true
-    compactionBatchCharacters: 0
-    compactionConcurrency: 3
 - id: dsh-mneme
   disabled: false
+  config:
+    embedProvider: local
+    # 2026-11-24 tuning (see notes in DSH memory): continuity rescue, pin budget, rotation
+    continuityRescueEnabled: true
+    pinnedInjectBudget: 2
+    injectRotationTurns: 3
+    codingRetrospect: true
+    summarizeDedupeMode: vector
+    summarizeMinWindowChars: 800
+- id: agent-preset-registry
+  name: "@deepseek-ai/dsh-agent-preset-registry"
+  config:
+    default: standard
+    selectedDefault: standard
+- id: dsh-ops
+  disabled: false
+- id: caveman
+  disabled: false
+
+# context-guard：只在水位过线时写交接草稿，落到 memory 目录，不弄脏工程根
+- id: context-guard
+  name: '@2jumpsina/dsh-context-guard'
+  config:
+    handoverOnWarn: true
+    warnRatio: 0.45
+    handoverPath: 'E:/Users/Administrator/Desktop/DSH/memory/HANDOVER.md'
+
+# free-search：十个工具一次性塞进来太占 prompt，只留常用的六个
+- id: web-search-free
+  name: dsh-free-search
+  config:
+    disabledTools:
+      - advanced_search
+      - cache_search
+      - multi_search
+      - platform_search
+      - free_search_test
+- id: web
+  name: "@deepseek-ai/dsh-web"
+  config:
+    searchProvider: modsearch
+    fetchProvider: fs-quality-fetch
+- id: game-mode
+  disabled: false
+- id: subagent-model-selection-settings
+  name: "@deepseek-ai/dsh-tool-subagent/model-selection-settings"
+  config:
+    enabled: true
+    allowedModels:
+      - provider: deepseek-official
+        model: deepseek-flash
+      - provider: deepseek-official
+        model: deepseek-v4-pro
+      - provider: deepseek-account
+        model: deepseek-flash
+      - provider: deepseek-account
+        model: deepseek-v4-pro
+      - provider: deepseek-account-vision
+        model: deepseek-flash
+      - provider: deepseek-account-vision
+        model: deepseek-v4-pro
+      - provider: deepseek-vision
+        model: deepseek-flash
+      - provider: deepseek-vision
+        model: deepseek-v4-pro
+      - provider: baidu
+        model: deepseek-v4.1-flash-1214
+      - provider: minimax-api
+        model: MiniMax-M4
+      - provider: minimax-api
+        model: MiniMax-M3.1-Flash
+    defaultModel:
+      provider: baidu
+      model: deepseek-v4.1-flash-1214
+- id: pwsh-sandbox
+  name: "@deepseek-ai/dsh-pwsh-sandbox"
+  config:
+    maxOutputBytes: 164000
+- id: dsh-thinking-levels
+  disabled: false
+  name: dsh-thinking-levels
+  config:
+    enabled: false
+    level: max
+    allowUpgrade: false
+    takeoverUi: true
+    takeover: false
+# M4 的思考五档在这里显式声明，供原生子代理选择与显式顾问调用校验。
+# 2026-12-15：插件行保留用于模型选择面板，但 config.enabled=false 关闭统一改档，takeover=false 不接管模型能力。
+# 顶层与子代理档位分别由原生 agent-default-model / defaultModel 决定，显式顾问 max 单独下发。
+- id: minimax-api
+  name: dsh-minimax-api
+  config:
+    modelOverrides:
+      - id: MiniMax-M4
+        reasoningEfforts:
+          - low
+          - medium
+          - high
+          - xhigh
+          - max
+      - id: MiniMax-M3.1-Flash
+        reasoningEfforts:
+          - low
+          - medium
+          - high
+          - xhigh
+          - max
+
+# >>> 千问AI平台 Token Plan（个人版专属端点）>>>
+# token-plan.maas.qianwenaiapi.com 只认套餐专属 sk-sp- key；按量计费走 maas.qianwenaiapi.com
+# 该端点没有 GET /models，UI 里 Fetch available models 会 401，模型 ID 手填
+- id: llm-pi-ai
+  config:
+    providers:
+      tokenbank:
+        apiKeyEnv: TOKENBANK_API_KEY
+        displayName: TokenBank
+        api: anthropic-messages
+        baseURL: https://bank.skillpie.cn
+        models:
+          - id: GLM-5.3-Flash
+            contextWindow: 1000000
+            maxTokens: 131072
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              high: high
+              low: low
+              max: max
+              off: null
+            compat:
+              chatTemplateKwargs: {}
+              chatTemplateArgs: {}
+          - id: DeepSeek-Flash
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              high: high
+              low: low
+              max: max
+              off: null
+            compat:
+              chatTemplateKwargs: {}
+              chatTemplateArgs: {}
+          - id: DeepSeek-V4-Pro
+            contextWindow: 1000000
+            maxTokens: 131072
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              high: high
+              low: low
+              max: max
+              off: null
+            compat:
+              chatTemplateKwargs: {}
+              chatTemplateArgs: {}
+          - id: Kimi-K3.1-Pro
+            contextWindow: 1000000
+            maxTokens: 131072
+            input:
+              - text
+            reasoningEfforts:
+              high: high
+              low: low
+              max: max
+              off: null
+            compat:
+              chatTemplateKwargs: {}
+              chatTemplateArgs: {}
+          - id: GLM-5.4
+            contextWindow: 1000000
+            maxTokens: 131072
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              high: high
+              low: low
+              max: max
+              off: null
+            compat:
+              chatTemplateKwargs: {}
+              chatTemplateArgs: {}
+          - id: Efficient
+            input:
+              - text
+            compat:
+              chatTemplateKwargs: {}
+              chatTemplateArgs: {}
+        modelOverrides: {}
+        compat:
+          chatTemplateKwargs: {}
+          chatTemplateArgs: {}
+        defaultContextWindow: 1000000
+        defaultMaxTokens: 128000
+        defaultInput:
+          - text
+        headers: {}
+        thinkingBudgets: {}
+        streamIdleTimeoutMs: 300000
+        maxRequestImageBytes: 20971520
+        maxRequestImages: 50
+        requestImageBudgetCount: 20
+        requestImagePixelBudget: 4194304
+      openai-hk:
+        apiKeyEnv: OPENAI_HK_API_KEY
+        displayName: OpenAI-HK
+        api: anthropic-messages
+        baseURL: https://api.openai-hk.com
+        models:
+          - id: claude-sonnet-4-6
+            contextWindow: 200000
+            maxTokens: 64000
+            input:
+              - text
+              - image
+            compat:
+              chatTemplateKwargs: {}
+              chatTemplateArgs: {}
+          - id: claude-opus-4-6
+            contextWindow: 200000
+            maxTokens: 64000
+            input:
+              - text
+              - image
+            compat:
+              chatTemplateKwargs: {}
+              chatTemplateArgs: {}
+          - id: claude-haiku-4-5
+            contextWindow: 200000
+            maxTokens: 16000
+            input:
+              - text
+              - image
+            compat:
+              chatTemplateKwargs: {}
+              chatTemplateArgs: {}
+        modelOverrides: {}
+        compat:
+          chatTemplateKwargs: {}
+          chatTemplateArgs: {}
+        defaultContextWindow: 1000000
+        defaultMaxTokens: 128000
+        defaultInput:
+          - text
+        headers: {}
+        thinkingBudgets: {}
+        streamIdleTimeoutMs: 300000
+        maxRequestImageBytes: 20971520
+        maxRequestImages: 50
+        requestImageBudgetCount: 20
+        requestImagePixelBudget: 4194304
+      baidu:
+        apiKeyEnv: BAIDU_API_KEY
+        api: openai-completions
+        baseURL: https://qianfan.baidubce.com/v2/tokenplan/personal
+        models:
+          - id: glm-5.1
+            name: glm-5.1
+            input: []
+            compat:
+              chatTemplateKwargs: {}
+              chatTemplateArgs: {}
+          - id: glm-5.2
+            name: glm-5.2
+            input: []
+            compat:
+              chatTemplateKwargs: {}
+              chatTemplateArgs: {}
+          - id: glm-5.3
+            name: glm-5.3
+            input: []
+            compat:
+              chatTemplateKwargs: {}
+              chatTemplateArgs: {}
+          - id: glm-5.3-flash
+            name: glm-5.3-flash
+            input: []
+            compat:
+              chatTemplateKwargs: {}
+              chatTemplateArgs: {}
+          - id: glm-5.4
+            name: glm-5.4
+            input: []
+            reasoningEfforts:
+              off: none
+              low: low
+              medium: medium
+              high: high
+              xhigh: xhigh
+              max: max
+            compat:
+              supportsReasoningEffort: true
+              chatTemplateKwargs: {}
+              chatTemplateArgs: {}
+            contextWindow: 1000000
+          - id: deepseek-v4-pro
+            name: deepseek-v4-pro
+            input: []
+            compat:
+              chatTemplateKwargs: {}
+              chatTemplateArgs: {}
+          - id: deepseek-v4-flash-0731
+            name: deepseek-v4-flash-0731
+            input: []
+            compat:
+              chatTemplateKwargs: {}
+              chatTemplateArgs: {}
+          - id: deepseek-v4-pro-0813
+            name: deepseek-v4-pro-0813
+            input: []
+            compat:
+              chatTemplateKwargs: {}
+              chatTemplateArgs: {}
+          - id: deepseek-v4.1-flash
+            name: deepseek-v4.1-flash
+            input: []
+            compat:
+              chatTemplateKwargs: {}
+              chatTemplateArgs: {}
+          - id: deepseek-v4.1-flash-1017
+            name: deepseek-v4.1-flash-1017
+            input: []
+            compat:
+              chatTemplateKwargs: {}
+              chatTemplateArgs: {}
+          - id: deepseek-v4.1-flash-1214
+            name: deepseek-v4.1-flash-1214
+            contextWindow: 1000000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              off: none
+              low: low
+              medium: medium
+              high: high
+              max: max
+            compat:
+              thinkingFormat: qwen-chat-template
+              chatTemplateKwargs: {}
+              chatTemplateArgs: {}
+          - id: ernie-5.5-flash-preview
+            name: ernie-5.5-flash-preview
+            input: []
+            compat:
+              chatTemplateKwargs: {}
+              chatTemplateArgs: {}
+          - id: ernie-light-dt-1.0
+            name: ernie-light-dt-1.0
+            input: []
+            compat:
+              chatTemplateKwargs: {}
+              chatTemplateArgs: {}
+          - id: unlimited-ocr-2
+            name: unlimited-ocr-2
+            input: []
+            compat:
+              chatTemplateKwargs: {}
+              chatTemplateArgs: {}
+        modelOverrides: {}
+        compat:
+          supportsDeveloperRole: false
+          chatTemplateKwargs: {}
+          chatTemplateArgs: {}
+        defaultContextWindow: 1000000
+        defaultMaxTokens: 128000
+        defaultInput:
+          - text
+        headers: {}
+        reasoning: high
+        thinkingBudgets: {}
+        streamIdleTimeoutMs: 300000
+        maxRequestImageBytes: 20971520
+        maxRequestImages: 50
+        requestImageBudgetCount: 20
+        requestImagePixelBudget: 4194304
+- id: plugin-market
+  name: "@deepseek-ai/dsh-plugin-market"
+  config:
+    indexes:
+      - https://skillpie.cn/api/plugins/index.json
+- id: llm-deepseek
+  name: "@deepseek-ai/dsh-llm-deepseek-api-key"
+  config:
+    retryPolicy:
+      mode: normal
+      retryableCodes:
+        - EMPTY_RESPONSE
+        - RATE_LIMIT
+        - SERVER
+        - TIMEOUT
+        - TRANSPORT
+        - MALFORMED_RESPONSE
+    defaultContextWindow: 524288
+- id: agent-default-model
+  name: "@deepseek-ai/dsh-agent-default-model"
+  config:
+    provider: baidu
+    model: deepseek-v4.1-flash-1214
+    reasoningEffort: max
+- id: mcp-dsh-computer-use-win
+  name: dsh-computer-use-win
+  config:
+    desktopEngine: wincu
+    browserAttachUser: true
+    mode: full
+    learningMode: auto
+- id: ui-cua
+  name: "@deepseek-ai/dsh-cua"
+  config:
+    enabled: true
+    blockSystemInput: false
+- id: speech-to-text
+  name: "@deepseek-ai/dsh-experimental-speech-to-text"
+  config:
+    autoOrder:
+      - deepseek-asr
+      - sensevoice-local
+    defaultProvider: sensevoice-local
+
+# <<< 千问 Token Plan <<<
+
+# >>> dsh-spirit 试岗（2026-12-23 21:19 起：全方位启动，全部功能打开） >>>
+# 备份：cordis.patch.yml.bak-20261223-before-spirit-full（恢复时拷回并重启）
+- id: dsh-spirit
+  name: dsh-spirit
+  config:
+    enabled: true
+    persona:
+      enabled: true
+      budgetBytes: 800
+    card:
+      maxBytes: 640
+      recentK: 2
+      crossSessionM: 4
+    recall:
+      timeoutMs: 800
+      maxResults: 3
+      maxCharsPerEntry: 120
+      halfLifeMs: 5400000
+      fadeEnabled: true
+      fadeHalfLifeMs: 5400000
+      fadeHotDays: 7
+      fadeColdDays: 30
+      fadeWarmWeight: 750
+      fadeColdWeight: 500
+      fadeFullMinScore: 550
+      fadeGistMinScore: 250
+      gistMinSalience: 1
+      feedbackEnabled: true
+    ledger:
+      enabled: true
+      maxAgeMs: 604800000
+    bias:
+      enabled: true
+      halfLifeMs: 5400000
+    tier:
+      stepCap: 1
+      staleAfterMs: 600000
+    journal:
+      retentionDays: 90
+      dryRun: false
+    capture:
+      userSnippet: true
+    drsc:
+      enabled: true
+    dream:
+      enabled: true
+    distill:
+      enabled: true
+      temperature: 0
+    txn:
+      enabled: true
+    ontology:
+      enabled: true
+      backfillEnabled: true
+    live:
+      bootMode: 'on'
+      enabled: true
+      personaEnabled: true
+      cardEnabled: true
+      bypass: false
+      cardMaxBytes: 640
+      recentK: 2
+      crossSessionM: 4
+      recallTimeoutMs: 800
+      halfLifeMs: 5400000
+      tierStepCap: 1
+      staleAfterMs: 600000
+      drscEnabled: true
+      recallMaxResults: 3
+      retentionDays: 90
+      fadeEnabled: true
+      fadeHalfLifeMs: 5400000
+      fadeHotDays: 7
+      fadeColdDays: 30
+      fadeWarmWeight: 750
+      fadeColdWeight: 500
+      feedbackEnabled: true
+      dreamEnabled: true
+      distillEnabled: true
+      distillTemperature: -1
+      ontologyEnabled: true
+
+# <<< dsh-spirit 试岗 >>>
+- id: guizang-design
+  disabled: true
+- id: agent-crop-dsh
+  disabled: true
